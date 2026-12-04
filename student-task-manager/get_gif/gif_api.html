@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Get GIF</title>
+  <style>
+    .search-form {
+      display: flex;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+  
+    .search-input {
+      flex: 1;
+      border: none;
+      padding: 10px 16px;
+      font-size: 18px;
+      outline: none;
+    }
+    .search-button, #clickbtn {
+    background-color: #ff63e5;
+     color: white;
+    border: none;
+    padding: 9px 17px;
+    border-radius: 8px;
+    box-shadow: 0 4px 0 #e995d4;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-weight: bold;
+    }
+  
+  #clickbtn{
+    border-radius: 24px;
+  }
+
+.search-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 #e995d4;
+}
+#clickbtn:hover{
+    transform: translateY(-1px);
+  box-shadow: 0 6px 0 #e995d4;
+}
+
+.search-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #fcd1e9;
+}
+#clickbtn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #fcd1e9;
+}
+    
+#nav_bar{
+        display: flex;
+        margin: 10px;
+    gap: 10px;}
+    
+#gif-container{
+    display: grid;
+    border: 2px solid black;
+    grid-template-columns: repeat(3,1fr);
+    gap:3px;
+    
+}
+#gif-container img{
+    width:100%;
+    
+    aspect-ratio: 1/1;
+    object-fit:cover;
+}
+    </style>
+  
+</head>
+<body>
+    <div id="nav_bar">
+    <form class="search-form" role="search" action="/search" method="get">
+        <input type="search" class="search-input" name="q" placeholder="Search..." aria-label="Search through site content"  required />
+        <button type="submit" class="search-button">Search</button>
+      </form>
+      
+ 
+  <button id="clickbtn">Click Me</button>
+  </div>
+  <img src="#">
+  <div id="gif-container"></div>
+  
+  <script type="module">
+    import 'dotenv/config';
+    const apiKey = import.meta.env.VITE_GIPHY_API_KEY;
+
+    const img = document.querySelector('img');
+    const randombtn=document.getElementById('clickbtn');
+    const gifContainer = document.querySelector('#gif-container');
+    const searchInput=document.querySelector('.search-input');
+    const form=document.querySelector('.search-form');
+    
+    
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        const keyword = searchInput.value;
+        gifContainer.innerHTML = '';
+
+    fetch(`https://api.giphy.com/v1/gifs/search?api_key=${apiKey}&q=${encodeURIComponent(keyword)}&rating=g&limit=10`)
+    .then(function(response){
+        if (!response.ok) {
+        throw new Error("Something went wrong!");
+        }
+        return response.json();
+    })
+    .then(function(response) {
+        response.data.forEach(function(gif) {
+        const img = document.createElement('img');
+        img.src = gif.images.original.url;
+        gifContainer.appendChild(img);
+        });
+    })
+  .catch(function(error) {
+    console.log(error);
+  });
+
+});
+    
+    
+    //click to get random gif
+    function getimg(){
+    fetch(`https://api.giphy.com/v1/gifs/random?api_key=${apiKey}`)
+      .then(function(response) {
+        if(!response.ok){
+            throw new Error('Something went wrong');
+        }
+        return(response.json());
+      })
+      .then(function(response) {
+        img.src=response.data.images.original.url;
+    })
+    .catch(function(error){
+      console.log(error);  
+    });
+    
+}
+    getimg();
+    randombtn.addEventListener("click", getimg);
+  </script>
+  
+</body>
+</html>
